@@ -75,6 +75,22 @@ A aplicação sobe em **http://localhost:5173**.
 - **Oxlint** — lint
 - **@fontsource** — fontes Fraunces (display) e Plus Jakarta Sans (texto)
 
+## Deploy (GitHub Pages)
+
+O site é publicado automaticamente em **https://amaralpauloneto-arch.github.io/senna/** a cada
+push na branch `main`, pelo workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+Como funciona:
+
+1. O workflow instala as dependências e roda `npm run build` dentro de `frontend/`.
+2. O Vite gera o build com `base: "/senna/"` (definido em `frontend/vite.config.js`).
+3. O script de build copia `dist/index.html` para `dist/404.html`, servindo de fallback para
+   rotas diretas do React Router (ex.: `/senna/perfil`).
+4. O artefato `frontend/dist` é publicado pelo GitHub Pages.
+
+O `base` e o nome do repositório precisam coincidir. Se o repositório for renomeado, atualize
+`base` em `frontend/vite.config.js`.
+
 ## Estado do projeto
 
 Protótipo completo de front-end, **sem back-end**. Os dados são fictícios e as interações que
