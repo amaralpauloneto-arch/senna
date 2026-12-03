@@ -12,9 +12,10 @@ Interface em português, com identidade visual própria em tons de marrom, creme
 | Feed | `/` | Publicação, curtidas, comentários, enquetes, tags e feed "Seguindo" |
 | Perfil | `/perfil`, `/perfil/:id` | Perfil próprio e de outras pessoas, com experiência, formação, competências e destaques |
 | Rede | `/rede` | Sugestões, convites pendentes, conexões, busca e filtros por área |
-| Vagas | `/vagas` | Busca, filtros, candidatura simplificada, salvar vaga e alertas |
+| Shows | `/eventos` | Busca, filtros, confirmação de presença e eventos salvos |
+| Vídeos | `/videos` | Aulas, músicas e eventos em vídeo, busca, curtidas, salvos e player |
 | Mensagens | `/mensagens` | Lista de conversas, envio de mensagens e estado online |
-| Itens salvos | `/salvos` | Publicações e vagas guardadas pelo usuário |
+| Itens salvos | `/salvos` | Publicações, eventos e vídeos guardados pelo usuário |
 | Configurações | `/configuracoes` | Edição de perfil, preferências e conta |
 | Sobre | `/sobre` | Sobre, acessibilidade, central de ajuda, privacidade e termos |
 | Auth | `/login`, `/cadastro` | Login, cadastro e validação de formulário |
@@ -47,9 +48,10 @@ src/
 │  ├─ feed/      Composer, PostCard, FeedSidebar, TrendsCard
 │  ├─ layout/    AppShell, TopNav, MobileNav, AuthLayout, SiteFooter
 │  ├─ people/    PersonCard, PersonRow, PeopleSuggestions, ConnectButton
+│  ├─ videos/    VideoCard, VideoModal, VideoPoster, video-meta
 │  └─ ui/        Button, Avatar, Artwork, Logo, Segmented, Switch, Toast
 ├─ data/
-│  └─ mock.js    dados de demonstração (pessoas, vagas, posts, mensagens)
+│  └─ mock.js    dados de demonstração (pessoas, posts, eventos, vídeos, mensagens)
 ├─ lib/
 │  └─ utils.js   cn, initials, formatNumber, pluralize
 ├─ pages/        uma página por rota
@@ -65,12 +67,12 @@ persistência. Ele é a **fonte única de verdade** para tudo que o usuário faz
 
 ```
 conexões · convites enviados · convites recebidos
-itens salvos (vagas e publicações) · curtidas · candidaturas
-publicações criadas · mensagens · notificações lidas
+itens salvos (publicações, eventos e vídeos) · curtidas · candidaturas
+vídeos curtidos · publicações criadas · mensagens · notificações lidas
 perfil editado · preferências
 ```
 
-Consequência prática: salvar uma vaga em `/vagas` faz ela aparecer em `/salvos`; aceitar um
+Consequência prática: salvar um vídeo em `/videos` faz ele aparecer em `/salvos`; aceitar um
 convite move a pessoa para a aba Conexões e para o feed "Seguindo"; editar o perfil em
 `/configuracoes` altera o `/perfil` — tudo sincronizado, inclusive após recarregar a página.
 
@@ -79,8 +81,8 @@ de API com o mesmo formato de dados.
 
 ### Decisões de interface
 
-- **Ilustrações em SVG, sem imagens externas** — `components/ui/Artwork.jsx` gera as capas e
-  artes de publicação, garantindo que o protótipo funcione offline.
+- **Ilustrações em SVG como fallback** — `components/ui/Artwork.jsx` gera as capas localmente;
+  os vídeos usam mídia do Mixkit e mantêm a arte local se a rede falhar.
 - **Identidade visual** definida por tokens em `src/index.css` (`--color-brand-*`,
   `--color-cream`, `--color-ink`), sem valores de cor soltos pelas páginas.
 - **Acessibilidade** — foco visível, rótulos `aria-label` nos botões de ícone, menus que

@@ -10,9 +10,9 @@ export function TrendsCard() {
       <header className="flex items-center justify-between px-4 pt-4 pb-2">
         <div>
           <h2 className="font-display text-[15px] leading-tight font-semibold tracking-tight text-ink">
-            Tendências para você
+            Tendências musicais
           </h2>
-          <p className="mt-0.5 text-[11px] text-muted">Assuntos do seu setor</p>
+          <p className="mt-0.5 text-[11px] text-muted">Estilos do momento</p>
         </div>
         <TrendingUp size={16} className="text-brand-600" />
       </header>

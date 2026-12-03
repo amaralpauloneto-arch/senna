@@ -31,7 +31,7 @@ export function SiteFooter() {
       </div>
       <div className="mt-3 flex items-center gap-2">
         <LogoMark size={16} />
-        <p className="text-[11px] text-muted">© 2026 S · Rede profissional</p>
+        <p className="text-[11px] text-muted">© 2026 Rede do Músico · Músicos, eventos e aulas</p>
       </div>
     </footer>
   );

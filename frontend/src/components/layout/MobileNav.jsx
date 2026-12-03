@@ -1,11 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { BriefcaseBusiness, Home, MessageSquare, UserRound, Users } from "lucide-react";
+import { Calendar, Clapperboard, Home, MessageSquare, UserRound, Users } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 const ITEMS = [
   { to: "/", label: "Início", icon: Home, end: true },
   { to: "/rede", label: "Rede", icon: Users },
-  { to: "/vagas", label: "Vagas", icon: BriefcaseBusiness },
+  { to: "/eventos", label: "Eventos", icon: Calendar },
+  { to: "/videos", label: "Vídeos", icon: Clapperboard },
   { to: "/mensagens", label: "Mensagens", icon: MessageSquare, badge: 2 },
   { to: "/perfil", label: "Perfil", icon: UserRound },
 ];
@@ -13,7 +14,7 @@ const ITEMS = [
 export function MobileNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {ITEMS.map(({ to, label, icon: Icon, badge, end }) => (
           <li key={to}>
             <NavLink

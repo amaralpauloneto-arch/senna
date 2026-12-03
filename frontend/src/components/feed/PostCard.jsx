@@ -261,50 +261,63 @@ export function PostCard({ post, index = 0 }) {
         ) : null}
       </div>
 
-      {post.artwork && (
+      {post.imageUrl || post.artwork ? (
         <Link to={`/perfil/${post.author.id}`} className="mt-3 block">
-          <Artwork variant={post.artwork} label={post.artworkLabel} className="aspect-[16/9] w-full" />
+          {post.imageUrl ? (
+            <img
+              src={post.imageUrl}
+              alt={post.imageLabel || post.artworkLabel || "Imagem da publicação"}
+              className="w-full object-cover rounded-xl border border-line/40 shadow-sm"
+              loading="lazy"
+            />
+          ) : (
+            <Artwork variant={post.artwork} label={post.artworkLabel} className="w-full" />
+          )}
         </Link>
-      )}
+      ) : null}
 
       {post.poll && <Poll poll={post.poll} />}
 
-      <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
+      <div className="border-t border-line/80" />
+
+      <div className="flex items-center justify-between gap-2 px-3 py-3">
         <button
           type="button"
-          onClick={openComments}
-          className="flex cursor-pointer items-center gap-1.5 text-[11.5px] text-muted transition hover:text-brand-700"
-        >
-          <span className="flex size-4 items-center justify-center rounded-full bg-brand-600 text-cream">
-            <ThumbsUp size={9} strokeWidth={3} />
-          </span>
-          {formatNumber(likes)}
-        </button>
-        <button
-          type="button"
-          onClick={openComments}
-          className="cursor-pointer text-[11.5px] text-muted transition hover:text-brand-700 hover:underline"
-        >
-          {formatNumber(commentCount)} comentários · {formatNumber(post.reposts)} reposts
-        </button>
-      </div>
-
-      <div className="mx-4 border-t border-line/80" />
-
-      <div className="grid grid-cols-4 gap-1 px-2 pt-1 pb-1.5">
-        <ActionButton
-          icon={ThumbsUp}
-          label={liked ? "Gostei" : "Curtir"}
-          active={liked}
           onClick={toggleLike}
-        />
-        <ActionButton icon={MessageCircle} label="Comentar" onClick={openComments} />
-        <ActionButton
-          icon={Repeat2}
-          label="Repostar"
+          className={cn(
+            "flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-semibold transition",
+            liked
+              ? "text-brand-700 bg-brand-50/60"
+              : "text-muted hover:bg-brand-50 hover:text-brand-700",
+          )}
+        >
+          <ThumbsUp size={14} strokeWidth={2.2} className={liked ? "fill-brand-600" : ""} />
+          <span className={liked ? "font-bold" : "font-medium"}>{formatNumber(likes)}</span>
+        </button>
+        <button
+          type="button"
+          onClick={openComments}
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-semibold text-muted transition hover:bg-brand-50 hover:text-brand-700"
+        >
+          <MessageCircle size={14} strokeWidth={2} />
+          <span className="font-medium">{formatNumber(commentCount)}</span> comentários
+        </button>
+        <button
+          type="button"
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-semibold text-muted transition hover:bg-brand-50 hover:text-brand-700"
           onClick={() => toast("Publicação repostada na sua rede")}
-        />
-        <ActionButton icon={Send} label="Enviar" onClick={() => toast("Link enviado por mensagem")} />
+        >
+          <Repeat2 size={14} strokeWidth={2} />
+          <span className="font-medium">{formatNumber(post.reposts)}</span> reposts
+        </button>
+        <button
+          type="button"
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11.5px] font-semibold text-muted transition hover:bg-brand-50 hover:text-brand-700"
+          onClick={() => toast("Link enviado por mensagem")}
+        >
+          <Send size={14} strokeWidth={2} />
+          <span>Enviar</span>
+        </button>
       </div>
 
       {commentsOpen && (
@@ -346,18 +359,4 @@ export function PostCard({ post, index = 0 }) {
   );
 }
 
-function ActionButton({ icon: Icon, label, active, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-[12px] font-semibold transition",
-        active ? "text-brand-700" : "text-muted hover:bg-brand-50 hover:text-brand-700",
-      )}
-    >
-      <Icon size={17} strokeWidth={active ? 2.4 : 1.9} className={active ? "fill-brand-600/15" : ""} />
-      <span className="hidden sm:inline">{label}</span>
-    </button>
-  );
-}
+

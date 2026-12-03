@@ -5,9 +5,11 @@ import {
   Eye,
   KeyRound,
   LogOut,
+  Moon,
   RotateCcw,
   Save,
   ShieldCheck,
+  Sun,
   UserRound,
 } from "lucide-react";
 import { Avatar } from "../components/ui/Avatar";
@@ -32,7 +34,7 @@ const VISIBILITY = [
 
 export function Settings() {
   const { user, preferences } = useAppState();
-  const { updateUser, updatePreferences, resetDemo } = useAppActions();
+  const { updateUser, updatePreferences, resetDemo, toggleTheme } = useAppActions();
   const [tab, setTab] = useState("perfil");
   const [draft, setDraft] = useState(user);
   const [syncedUser, setSyncedUser] = useState(user);
@@ -76,7 +78,7 @@ export function Settings() {
           Configurações
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Ajuste o que aparece no seu perfil e como a S conversa com você.
+          Ajuste o que aparece no seu perfil de músico e como a rede conversa com você.
         </p>
       </header>
 
@@ -107,13 +109,13 @@ export function Settings() {
               />
             </Field>
 
-            <Field label="Cargo atual" id="settings-headline">
+            <Field label="Gênero / Atuação" id="settings-headline">
               <input
                 id="settings-headline"
                 value={draft.headline}
                 onChange={update("headline")}
                 className="field"
-                placeholder="Ex.: Product Designer na Nuvem Labs"
+                placeholder="Ex.: Cantor e Compositor · MPB e Samba"
               />
             </Field>
 
@@ -164,8 +166,8 @@ export function Settings() {
             <Switch
               checked={Boolean(draft.openToWork)}
               onChange={(value) => setDraft((current) => ({ ...current, openToWork: value }))}
-              label="Disponível para novas oportunidades"
-              description="Exibe o selo verde no seu perfil e em resultados de busca."
+              label="Disponível para shows e aulas"
+              description="Exibe o selo no seu perfil e em resultados de busca de músicos."
             />
           </div>
 
@@ -198,8 +200,8 @@ export function Settings() {
             <Switch
               checked={preferences.jobAlerts}
               onChange={(value) => updatePreferences({ jobAlerts: value })}
-              label="Alertas de vagas"
-              description="Receba um resumo diário das vagas compatíveis com o seu perfil."
+              label="Alertas de shows e eventos"
+              description="Receba um resumo diário de eventos compatíveis com o seu estilo musical."
             />
             <Switch
               checked={preferences.weeklyDigest}
@@ -212,6 +214,14 @@ export function Settings() {
               onChange={(value) => updatePreferences({ newPostAlerts: value })}
               label="Novas publicações"
               description="Avisos em tempo real quando alguém da sua rede publica."
+            />
+
+            <Switch
+              checked={preferences.theme === "dark"}
+              onChange={(value) => toggleTheme(value ? "dark" : "light")}
+              label="Tema escuro"
+              description="Alterna a aparência da rede para um tema mais escuro."
+              icon={preferences.theme === "dark" ? <Moon size={14} className="text-brand-600" /> : <Sun size={14} className="text-brand-600" />}
             />
           </div>
 

@@ -4,20 +4,30 @@ import {
   ArrowRight,
   BadgeCheck,
   Bookmark,
+  Calendar,
   Compass,
+  ExternalLink,
   Eye,
   GraduationCap,
+  Headphones,
   Languages as LanguagesIcon,
   Link2,
   MapPin,
+  MessageCircle,
+  Mic,
+  Music,
   Pencil,
+  Play,
   Plus,
   Search,
   Share2,
   Sparkles,
+  Ticket,
   ThumbsUp,
   TrendingUp,
   Users,
+  Volume2,
+  Wallet,
 } from "lucide-react";
 import { Artwork } from "../components/ui/Artwork";
 import { Avatar } from "../components/ui/Avatar";
@@ -52,61 +62,122 @@ function Section({ id, title, subtitle, action, children, className }) {
   );
 }
 
-function deriveProfile(person) {
-  const [rolePart, companyPart] = person.headline.split(" na ");
-  const company = companyPart ?? person.headline.split("·")[1]?.trim() ?? "Empresa";
-  const role = rolePart.split("·")[0].trim();
+function LinkCard({ icon: Icon, label, href, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-2 rounded-xl border border-line/80 bg-cream/40 px-3 py-2.5 text-left transition hover:border-brand-300 hover:bg-brand-50/60"
+    >
+      <Icon size={15} className="text-brand-600" />
+      <span className="min-w-0 text-[13px] font-medium text-ink">{label}</span>
+      {href ? (
+        <ExternalLink size={12} className="ml-auto opacity-60 group-hover:opacity-100" />
+      ) : null}
+    </button>
+  );
+}
 
-  return {
-    ...person,
-    cover: "cover",
-    about: `${person.name.split(" ")[0]} atua como ${person.headline.toLowerCase()}. Tem interesse em projetos de produto, colaboração entre times e trocas sobre carreira. Base em ${person.location}.`,
-    website: "perfil.s.com",
-    openToWork: false,
-    connections: 300 + person.mutual * 7,
-    followers: 800 + person.mutual * 11,
-    experience: [
-      {
-        role,
-        company,
-        type: "Tempo integral",
-        period: "2022 – o momento",
-        duration: "4 anos",
-        location: person.location,
-        description:
-          "Atuação em times multidisciplinares, com foco em qualidade de entrega e evolução contínua do produto.",
-        logo: company
-          .split(" ")
-          .map((word) => word[0])
-          .join("")
-          .slice(0, 3)
-          .toUpperCase(),
-        tone: "brown",
-      },
-    ],
-    education: [
-      {
-        course: "Formação superior na área",
-        school: "Universidade Federal",
-        period: "2013 – 2017",
-        logo: "UF",
-      },
-    ],
-    skills: [
-      { name: "Colaboração", endorsements: 12 },
-      { name: "Comunicação", endorsements: 9 },
-      { name: "Produto digital", endorsements: 7 },
-    ],
-    languages: [{ name: "Português", level: "Nativo" }],
-    highlights: [],
-    stats: null,
-  };
+function MusicCard({ musica }) {
+  return (
+    <article
+      className="group flex items-center gap-3 rounded-xl border border-line/80 bg-cream/40 p-3 transition hover:border-brand-300"
+    >
+      <Artwork variant={musica.seed} className="size-16 rounded-lg" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[10px] font-bold tracking-[0.12em] text-brand-700 uppercase">
+          {musica.type}
+        </p>
+        <p className="mt-0.5 text-[13px] leading-tight font-semibold text-ink group-hover:text-brand-700">
+          {musica.title}
+        </p>
+        <p className="mt-0.5 text-[11px] text-muted">
+          {musica.album} · {musica.year}
+        </p>
+      </div>
+      <div className="flex items-center gap-2 text-[11px] text-muted">
+        <Headphones size={13} /> {musica.plays} plays
+      </div>
+      <Button size="sm" variant="ghost" className="ml-2" onClick={() => {}}>
+        <Play size={14} />
+      </Button>
+    </article>
+  );
+}
+
+function EventItem({ evento }) {
+  return (
+    <li
+      key={evento.id}
+      className={cn(
+        "flex gap-3.5",
+        "border-b border-line/70 pb-4 last:border-b-0 last:pb-0",
+      )}
+    >
+      <span
+        className={cn(
+          "grid size-10 shrink-0 place-items-center rounded-lg font-display text-[12px] font-semibold tracking-tight",
+          TONES[evento.tone] ?? TONES.brown,
+        )}
+      >
+        {evento.logo}
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-[14px] leading-tight font-semibold text-ink">
+          {evento.title}
+        </h3>
+        <p className="mt-0.5 text-[13px] text-ink-soft">
+          {evento.artist} · {evento.type}
+        </p>
+        <p className="mt-0.5 text-[11.5px] text-muted">
+          <MapPin size={12} /> {evento.location} · {evento.date} · {evento.time}
+        </p>
+        <p className="mt-0.5 text-[11.5px] text-muted">
+          <Wallet size={12} /> {evento.price}
+        </p>
+      </div>
+      <Button size="sm" variant="outline" onClick={() => {}}>
+        <Ticket size={13} /> Ingressos
+      </Button>
+    </li>
+  );
+}
+
+function AulaItem({ aula }) {
+  return (
+    <li
+      key={aula.id}
+      className={cn(
+        "flex gap-3.5",
+        "border-b border-line/70 pb-4 last:border-b-0 last:pb-0",
+      )}
+    >
+      <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-cream-deep font-display text-[12px] font-semibold text-brand-800">
+        <Music size={13} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-[14px] leading-tight font-semibold text-ink">
+          {aula.tipo}
+        </h3>
+        <p className="mt-0.5 text-[13px] text-ink-soft">{aula.formato}</p>
+        <p className="mt-0.5 text-[11.5px] text-muted">
+          <Wallet size={12} /> {aula.valor}
+        </p>
+        <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">
+          {aula.descricao}
+        </p>
+      </div>
+      <Button size="sm" onClick={() => {}}>
+        <Calendar size={13} /> Agendar
+      </Button>
+    </li>
+  );
 }
 
 export function Profile({ other = false }) {
   const { id } = useParams();
   const { user, people } = useAppState();
-  const person = other ? deriveProfile(people.find((item) => item.id === id) ?? people[0]) : user;
+  const person = other ? people.find((item) => item.id === id) ?? people[0] : user;
   const isOwn = !other;
   const toast = useToast();
   const navigate = useNavigate();
@@ -122,10 +193,11 @@ export function Profile({ other = false }) {
 
   const sections = [
     { id: "sobre", label: "Sobre" },
-    { id: "experiencia", label: "Experiência" },
+    { id: "musicas", label: "Músicas" },
+    { id: "eventos", label: "Shows" },
+    { id: "aulas", label: "Aulas" },
     { id: "formacao", label: "Formação" },
     { id: "competencias", label: "Competências" },
-    { id: "idiomas", label: "Idiomas" },
   ];
 
   return (
@@ -135,7 +207,7 @@ export function Profile({ other = false }) {
           <Artwork variant={person.cover ?? "cover"} className="h-40 sm:h-56" />
           <div className="absolute top-4 right-4 flex items-center gap-2">
             <span className="hidden rounded-full bg-ink/45 px-3 py-1.5 text-[10px] font-bold tracking-[0.14em] text-cream uppercase backdrop-blur sm:block">
-              Perfil {isOwn ? "profissional" : "público"}
+              Perfil {isOwn ? "do músico" : "público"}
             </span>
           </div>
         </div>
@@ -195,7 +267,7 @@ export function Profile({ other = false }) {
 
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin size={13} /> {person.location}
+                  <MapPin size={13} /> {person.cidade || person.location}
                 </span>
                 <Link
                   to="/perfil"
@@ -210,12 +282,19 @@ export function Profile({ other = false }) {
                   </strong>{" "}
                   conexões
                 </span>
+                <span className="inline-flex items-center gap-1">
+                  <Volume2 size={13} />{" "}
+                  <strong className="font-semibold text-ink-soft">
+                    {formatNumber(person.monthlyListeners ?? person.followers)}
+                  </strong>{" "}
+                  ouvintes/mês
+                </span>
               </div>
 
               {person.openToWork && (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#eef4e9] px-3 py-1.5 text-[11px] font-bold text-[#38683f]">
-                  <span className="size-1.5 rounded-full bg-[#3f8f5a]" />
-                  Disponível para novas oportunidades
+                  <Mic size={13} className="text-[#3f8f5a]" />
+                  Disponível para shows e aulas
                 </span>
               )}
             </div>
@@ -230,6 +309,34 @@ export function Profile({ other = false }) {
                 : null}
             </div>
           </div>
+
+          {/* Links rápidos: músicas, shows, aulas */}
+          <div className="mt-5 grid gap-2 sm:grid-cols-3">
+            {person.linkMusica && (
+              <LinkCard
+                icon={Music}
+                label="Ouvir músicas"
+                href={person.linkMusica}
+                onClick={() => toast("Abrindo link de músicas em uma nova aba")}
+              />
+            )}
+            {person.linkEvento && (
+              <LinkCard
+                icon={Calendar}
+                label="Ver próximos shows"
+                href={person.linkEvento}
+                onClick={() => toast("Abrindo agenda de shows em uma nova aba")}
+              />
+            )}
+            {person.linkAula && (
+              <LinkCard
+                icon={Headphones}
+                label="Agendar aula"
+                href={person.linkAula}
+                onClick={() => toast("Abrindo contato para aulas em uma nova aba")}
+              />
+            )}
+          </div>
         </div>
       </header>
 
@@ -243,106 +350,81 @@ export function Profile({ other = false }) {
             {section.label}
           </a>
         ))}
-        <a
-          href="#destaques"
-          className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-full bg-brand-50 px-3.5 py-1.5 text-[11.5px] font-semibold text-brand-700 transition hover:bg-brand-100 sm:flex"
-        >
-          <Sparkles size={12} /> Destaques
-        </a>
       </nav>
 
       <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-3.5">
           <Section id="sobre" title="Sobre">
             <p className="text-[13.5px] leading-relaxed whitespace-pre-line text-ink-soft">
-              {person.about}
+              {person.bio || person.about}
             </p>
-            {isOwn && (
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-line/70 pt-4">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-800">
-                  <Compass size={12} /> Design de produto
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(person.genero ?? []).map((genero) => (
+                <span
+                  key={genero}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-800"
+                >
+                  <Music size={12} /> {genero}
                 </span>
+              ))}
+              {person.instrumento && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-800">
-                  <Users size={12} /> Liderança de times
+                  <Mic size={12} /> {person.instrumento}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-[11px] font-semibold text-brand-800">
-                  <TrendingUp size={12} /> Estratégia
-                </span>
-              </div>
-            )}
+              )}
+            </div>
           </Section>
 
-          {person.highlights?.length > 0 && (
-            <Section
-              id="destaques"
-              title="Destaques"
-              subtitle="Projetos, estudos de caso e apresentações"
-            >
-              <div className="grid gap-3 sm:grid-cols-3">
-                {person.highlights.map((highlight) => (
-                  <button
-                    key={highlight.title}
-                    type="button"
-                    onClick={() => toast("Detalhe do destaque disponível em breve")}
-                    className="group cursor-pointer overflow-hidden rounded-xl border border-line text-left transition hover:border-brand-300 hover:shadow-card"
-                  >
-                    <Artwork variant={highlight.seed} className="h-24">
-                      <span className="absolute inset-0 bg-ink/10 transition group-hover:bg-ink/0" />
-                    </Artwork>
-                    <div className="p-3">
-                      <p className="text-[10px] font-bold tracking-[0.12em] text-brand-700 uppercase">
-                        {highlight.type}
-                      </p>
-                      <p className="mt-1 text-[13px] leading-tight font-semibold text-ink">
-                        {highlight.title}
-                      </p>
-                    </div>
-                  </button>
+          {person.musicas?.length > 0 && (
+            <Section id="musicas" title="Músicas" subtitle="Suas faixas e lançamentos disponíveis">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {person.musicas.map((musica) => (
+                  <MusicCard key={musica.id} musica={musica} />
                 ))}
               </div>
+              {isOwn && (
+                <div className="mt-4 flex justify-end">
+                  <Button variant="secondary" size="sm" onClick={() => toast("Adicionar música em breve")}>
+                    <Plus size={14} /> Adicionar faixa
+                  </Button>
+                </div>
+              )}
             </Section>
           )}
 
-          <Section id="experiencia" title="Experiência">
-            <ol className="space-y-5">
-              {person.experience.map((job, index) => (
-                <li
-                  key={`${job.company}-${job.role}`}
-                  className={cn(
-                    "flex gap-3.5",
-                    index !== person.experience.length - 1 &&
-                      "border-b border-line/70 pb-5",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "grid size-11 shrink-0 place-items-center rounded-lg font-display text-[13px] font-semibold tracking-tight",
-                      TONES[job.tone] ?? TONES.brown,
-                    )}
-                  >
-                    {job.logo}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="text-[14.5px] leading-tight font-semibold text-ink">
-                      {job.role}
-                    </h3>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">
-                      {job.company} · {job.type}
-                    </p>
-                    <p className="mt-0.5 text-[11.5px] text-muted">
-                      {job.period} · {job.duration}
-                    </p>
-                    <p className="text-[11.5px] text-muted">{job.location}</p>
-                    {job.description && (
-                      <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
-                        {job.description}
-                      </p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Section>
+          {person.eventos?.length > 0 && (
+            <Section id="eventos" title="Shows e Eventos" subtitle="Próximas apresentações ao vivo">
+              <ol className="space-y-0">
+                {person.eventos.map((evento) => (
+                  <EventItem key={evento.id} evento={evento} />
+                ))}
+              </ol>
+              {isOwn && (
+                <div className="mt-4 flex justify-end">
+                  <Button variant="secondary" size="sm" onClick={() => toast("Criar evento em breve")}>
+                    <Plus size={14} /> Criar show
+                  </Button>
+                </div>
+              )}
+            </Section>
+          )}
+
+          {person.aulas?.length > 0 && (
+            <Section id="aulas" title="Aulas de Música" subtitle="Aulas que você ministra">
+              <ol className="space-y-0">
+                {person.aulas.map((aula) => (
+                  <AulaItem key={aula.id} aula={aula} />
+                ))}
+              </ol>
+              {isOwn && (
+                <div className="mt-4 flex justify-end">
+                  <Button variant="secondary" size="sm" onClick={() => toast("Criar aula em breve")}>
+                    <Plus size={14} /> Criar aula
+                  </Button>
+                </div>
+              )}
+            </Section>
+          )}
 
           <Section id="formacao" title="Formação acadêmica">
             <ol className="space-y-4">
@@ -402,18 +484,6 @@ export function Profile({ other = false }) {
               </button>
             )}
           </Section>
-
-          <Section id="idiomas" title="Idiomas">
-            <ul className="divide-y divide-line/70">
-              {person.languages.map((language) => (
-                <li key={language.name} className="flex items-center gap-3 py-2.5 first:pt-0">
-                  <LanguagesIcon size={16} className="text-brand-600" />
-                  <span className="text-[13px] font-semibold text-ink">{language.name}</span>
-                  <span className="text-[11.5px] text-muted">{language.level}</span>
-                </li>
-              ))}
-            </ul>
-          </Section>
         </div>
 
         <aside className="space-y-3.5 lg:sticky lg:top-36">
@@ -422,21 +492,21 @@ export function Profile({ other = false }) {
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-base font-semibold tracking-tight">Análise do perfil</h2>
                 <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">
-                  78%
+                  82%
                 </span>
               </div>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-cream-deep">
-                <div className="h-full w-[78%] rounded-full bg-gradient-to-r from-brand-500 to-brand-300" />
+                <div className="h-full w-[82%] rounded-full bg-gradient-to-r from-brand-500 to-brand-300" />
               </div>
               <p className="mt-2 text-[11px] text-muted">
-                Perfil forte. Mais 3 competências e você chega a 90%.
+                Perfil forte. Adicione mais uma música e um show para chegar a 90%.
               </p>
 
               <dl className="mt-4 space-y-2.5 border-t border-line/70 pt-3">
                 {[
-                  ["Visitas ao perfil", person.stats.profileViews, Eye],
-                  ["Aparições na busca", person.stats.searchAppearances, Search],
-                  ["Impressões das publicações", person.stats.postImpressions, TrendingUp],
+                  ["Ouvintes mensais", person.monthlyListeners ?? person.followers, Music],
+                  ["Visitas ao perfil", person.profileViews, Eye],
+                  ["Impressões das publicações", person.stats?.postImpressions ?? 18420, TrendingUp],
                 ].map(([label, value, Icon]) => (
                   <div key={label} className="flex items-center justify-between gap-2 text-[11.5px]">
                     <dt className="flex items-center gap-1.5 text-muted">
@@ -487,7 +557,7 @@ export function Profile({ other = false }) {
           <section className="card overflow-hidden">
             <header className="flex items-center justify-between px-4 pt-4 pb-2">
               <h2 className="font-display text-[15px] font-semibold tracking-tight">
-                Pessoas parecidas
+                Músicos parecidos
               </h2>
               <IconButton label="Salvar" onClick={() => setSaved((value) => !value)}>
                 <Bookmark size={15} className={saved ? "fill-brand-600 text-brand-600" : ""} />
@@ -504,16 +574,17 @@ export function Profile({ other = false }) {
               to="/rede"
               className="block border-t border-line/70 py-2.5 text-center text-xs font-semibold text-brand-700 hover:bg-brand-50/60"
             >
-              Ver mais
+              Ver mais músicos
             </Link>
           </section>
 
           <div className="rounded-2xl border border-brand-200/70 bg-brand-50/60 p-4">
             <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-brand-700 uppercase">
-              <GraduationCap size={12} /> Dica
+              <Sparkles size={12} /> Dica
             </p>
             <p className="mt-1.5 text-[12px] leading-relaxed text-brand-900/80">
-              Perfis com foto, resumo e competências recebem até 3× mais visitas de recrutadores.
+              Perfis com músicas, shows e aulas divulgadas recebem até 3× mais contatos e
+              contratações.
             </p>
           </div>
 

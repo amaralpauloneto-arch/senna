@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { cn } from "../../lib/utils";
 
-export function Switch({ checked, onChange, label, description, className }) {
+export function Switch({ checked, onChange, label, description, className, icon }) {
   const id = useId();
 
   return (
@@ -9,6 +9,11 @@ export function Switch({ checked, onChange, label, description, className }) {
       htmlFor={id}
       className={cn("flex cursor-pointer items-start justify-between gap-4 py-3", className)}
     >
+      {icon && (
+        <span className="shrink-0 text-[13px]">
+          {icon}
+        </span>
+      )}
       <span className="min-w-0">
         <span className="block text-[13px] font-semibold text-ink">{label}</span>
         {description && (

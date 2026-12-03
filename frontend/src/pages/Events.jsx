@@ -2,14 +2,14 @@ import { useMemo, useState } from "react";
 import {
   Bell,
   Bookmark,
-  BriefcaseBusiness,
-  Building2,
-  CheckCircle2,
+  Calendar,
   ChevronDown,
   MapPin,
+  Music,
   Search,
   SlidersHorizontal,
   Sparkles,
+  Ticket,
   Users,
   Wallet,
 } from "lucide-react";
@@ -28,22 +28,22 @@ const TONES = {
 const FILTER_GROUPS = [
   {
     id: "model",
-    title: "Modelo de trabalho",
-    options: ["Remoto", "Híbrido", "Presencial"],
+    title: "Formato",
+    options: ["Presencial", "Online", "Ao ar livre"],
   },
   {
     id: "type",
-    title: "Tipo de contratação",
-    options: ["Tempo integral", "Contrato"],
+    title: "Tipo de evento",
+    options: ["Show", "DJ Set", "Roda de Samba", "Recital"],
   },
   {
     id: "level",
-    title: "Nível",
-    options: ["Sênior", "Pleno"],
+    title: "Faixa etária",
+    options: ["Livre", "14 anos", "16 anos", "18 anos"],
   },
 ];
 
-function JobCard({ job, applied, saved, onApply, onSave }) {
+function EventCard({ event, rsvped, saved, onRsvp, onSave }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -52,34 +52,34 @@ function JobCard({ job, applied, saved, onApply, onSave }) {
         <span
           className={cn(
             "grid size-12 shrink-0 place-items-center rounded-xl font-display text-sm font-semibold tracking-tight",
-            TONES[job.tone],
+            TONES[event.tone],
           )}
         >
-          {job.logo}
+          {event.logo}
         </span>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h2 className="font-display text-[1.15rem] leading-tight font-semibold tracking-tight text-ink">
-                {job.title}
+                {event.title}
               </h2>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-ink-soft">
                 <span className="inline-flex items-center gap-1 font-medium">
-                  <Building2 size={12} /> {job.company}
+                  <Music size={12} /> {event.artist}
                 </span>
                 <span className="text-line-strong">·</span>
                 <span className="inline-flex items-center gap-1">
-                  <MapPin size={12} /> {job.location}
+                  <MapPin size={12} /> {event.location}
                 </span>
                 <span className="text-line-strong">·</span>
-                <span>{job.posted}</span>
+                <span>{event.date}</span>
               </p>
             </div>
 
             <IconButton
-              label={saved ? "Remover dos salvos" : "Salvar vaga"}
-              onClick={() => onSave(job)}
+              label={saved ? "Remover dos salvos" : "Salvar evento"}
+              onClick={() => onSave(event)}
               className={cn("-mt-1 -mr-1", saved && "text-brand-600")}
             >
               <Bookmark size={17} className={saved ? "fill-brand-600" : ""} />
@@ -88,18 +88,18 @@ function JobCard({ job, applied, saved, onApply, onSave }) {
 
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[10.5px] font-semibold text-brand-800">
-              <Wallet size={11} /> {job.salary}
+              <Wallet size={11} /> {event.price}
             </span>
             <span className="rounded-full border border-line px-2.5 py-1 text-[10.5px] font-semibold text-muted">
-              {job.model}
+              {event.model}
             </span>
             <span className="rounded-full border border-line px-2.5 py-1 text-[10.5px] font-semibold text-muted">
-              {job.level}
+              {event.level}
             </span>
           </div>
 
           <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {job.tags.map((tag) => (
+            {event.tags.map((tag) => (
               <span
                 key={tag}
                 className="rounded-md bg-cream-deep/70 px-2 py-0.5 text-[10.5px] font-medium text-ink-soft"
@@ -110,35 +110,38 @@ function JobCard({ job, applied, saved, onApply, onSave }) {
           </div>
 
           <p className="mt-3 flex items-start gap-1.5 text-[11.5px] text-muted">
-            <Users size={12} className="mt-0.5 shrink-0" /> {job.connection}
+            <Users size={12} className="mt-0.5 shrink-0" /> {formatNumber(event.attendees)} esperado
           </p>
 
           {expanded && (
             <div className="rise mt-3 rounded-xl border border-line/80 bg-cream/40 p-3.5">
               <p className="text-[10px] font-bold tracking-[0.12em] text-brand-700 uppercase">
-                Sobre a vaga
+                Sobre o evento
               </p>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{job.description}</p>
+              <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-soft">{event.description}</p>
               <ul className="mt-2.5 space-y-1">
-                {["Modelo de contratação: " + job.type, "Nível: " + job.level, "Vagas abertas: 1"].map(
-                  (item) => (
-                    <li key={item} className="flex items-center gap-1.5 text-[11.5px] text-muted">
-                      <span className="size-1 rounded-full bg-brand-400" /> {item}
-                    </li>
-                  ),
-                )}
+                {[
+                  "Data: " + event.date,
+                  "Horário: " + event.time,
+                  "Tipo: " + event.type,
+                  "Ingressos: " + event.attendees,
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-1.5 text-[11.5px] text-muted">
+                    <span className="size-1 rounded-full bg-brand-400" /> {item}
+                  </li>
+                ))}
               </ul>
             </div>
           )}
 
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            {applied ? (
+            {rsvped ? (
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#eef4e9] px-3 py-2 text-[12px] font-semibold text-[#38683f]">
-                <CheckCircle2 size={14} /> Candidatura enviada
+                <Ticket size={14} /> Convidado confirmado
               </span>
             ) : (
-              <Button size="sm" onClick={() => onApply(job)}>
-                {job.easyApply ? "Candidatura simplificada" : "Candidatar-se no site"}
+              <Button size="sm" onClick={() => onRsvp(event)}>
+                {event.rsvpFast ? "RSVP rápido" : "Confirmar presença"}
               </Button>
             )}
             <Button size="sm" variant="ghost" onClick={() => setExpanded((value) => !value)}>
@@ -146,7 +149,7 @@ function JobCard({ job, applied, saved, onApply, onSave }) {
               <ChevronDown size={14} className={cn("transition", expanded && "rotate-180")} />
             </Button>
             <span className="ml-auto text-[11px] text-muted">
-              {formatNumber(job.applicants)} candidaturas
+              {formatNumber(event.attendees)} pessoas
             </span>
           </div>
         </div>
@@ -155,10 +158,10 @@ function JobCard({ job, applied, saved, onApply, onSave }) {
   );
 }
 
-export function Jobs() {
-  const { jobs: allJobs, savedJobs, appliedJobs } = useAppState();
-  const { toggleSavedJob, applyToJob } = useAppActions();
-  const [tab, setTab] = useState("recomendadas");
+export function Events() {
+  const { events: allEvents, savedEvents, rsvpedEvents } = useAppState();
+  const { toggleSavedEvent, rsvpToEvent } = useAppActions();
+  const [tab, setTab] = useState("recomendados");
   const [term, setTerm] = useState("");
   const [place, setPlace] = useState("");
   const [filters, setFilters] = useState({});
@@ -189,35 +192,37 @@ export function Jobs() {
   );
 
   const results = useMemo(() => {
-    return allJobs.filter((job) => {
-      if (tab === "salvas" && !savedJobs.includes(job.id)) return false;
+    return allEvents.filter((event) => {
+      if (tab === "salvos" && !savedEvents.includes(event.id)) return false;
       const matchesTerm =
         !term.trim() ||
-        `${job.title} ${job.company} ${job.tags.join(" ")}`
+        `${event.title} ${event.artist} ${event.tags.join(" ")}`
           .toLowerCase()
           .includes(term.trim().toLowerCase());
       const matchesPlace =
-        !place.trim() || job.location.toLowerCase().includes(place.trim().toLowerCase());
+        !place.trim() || event.location.toLowerCase().includes(place.trim().toLowerCase());
       const matchesGroups = Object.entries(filters).every(([group, values]) => {
         if (!values?.length) return true;
-        if (group === "model") return values.includes(job.model);
-        if (group === "type") return values.includes(job.type);
-        if (group === "level") return values.includes(job.level);
+        if (group === "model") return values.includes(event.model);
+        if (group === "type") return values.includes(event.type);
+        if (group === "level") return values.includes(event.level);
         return true;
       });
-      return matchesTerm && matchesPlace && matchesGroups && (!easyOnly || job.easyApply);
+      return matchesTerm && matchesPlace && matchesGroups && (!easyOnly || event.rsvpFast);
     });
-  }, [allJobs, tab, term, place, filters, savedJobs, easyOnly]);
+  }, [allEvents, tab, term, place, filters, savedEvents, easyOnly]);
 
-  const saveJob = (job) => {
-    const willSave = !savedJobs.includes(job.id);
-    toggleSavedJob(job.id);
-    toast(willSave ? "Vaga salva — você pode ver em Itens salvos" : "Vaga removida dos itens salvos");
+  const saveEvent = (event) => {
+    const willSave = !savedEvents.includes(event.id);
+    toggleSavedEvent(event.id);
+    toast(
+      willSave ? "Evento salvo — veja em Itens salvos" : "Evento removido dos itens salvos",
+    );
   };
 
-  const apply = (job) => {
-    applyToJob(job.id);
-    toast(`Candidatura enviada para ${job.company}`);
+  const rsvp = (event) => {
+    rsvpToEvent(event.id);
+    toast(`Presença confirmada para ${event.title}`);
   };
 
   return (
@@ -228,21 +233,21 @@ export function Jobs() {
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.16em] text-brand-200 uppercase">
-                <Sparkles size={12} /> Curadoria para o seu perfil
+                <Sparkles size={12} /> Próximos shows para você
               </p>
               <h1 className="mt-1.5 font-display text-[1.8rem] leading-tight font-semibold tracking-tight">
-                Vagas para você
+                Eventos para você
               </h1>
               <p className="mt-1 text-xs text-cream/60">
-                {allJobs.length} vagas compatíveis com Product Designer · São Paulo
+                {allEvents.length} shows compatíveis com o seu gosto musical
               </p>
             </div>
             <Button
               variant="soft"
               size="sm"
-              onClick={() => toast("Alerta de vagas ativado para o seu perfil")}
+              onClick={() => toast("Alerta de eventos ativado para o seu perfil")}
             >
-              <Bell size={14} /> Criar alerta de vagas
+              <Bell size={14} /> Criar alerta de shows
             </Button>
           </div>
 
@@ -255,8 +260,8 @@ export function Jobs() {
               <input
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
-                placeholder="Cargo, empresa ou tecnologia"
-                aria-label="Cargo, empresa ou tecnologia"
+                placeholder="Show, artista ou estilo musical"
+                aria-label="Show, artista ou estilo musical"
                 className="field h-10 border-transparent pl-9"
               />
             </div>
@@ -268,14 +273,14 @@ export function Jobs() {
               <input
                 value={place}
                 onChange={(event) => setPlace(event.target.value)}
-                placeholder="Cidade ou remoto"
-                aria-label="Cidade ou remoto"
+                placeholder="Cidade ou online"
+                aria-label="Cidade ou online"
                 className="field h-10 border-transparent pl-9"
               />
             </div>
             <Button
               size="md"
-              onClick={() => toast(`${results.length} vagas encontradas`)}
+              onClick={() => toast(`${results.length} eventos encontrados`)}
               className="sm:w-32"
             >
               Buscar
@@ -287,8 +292,8 @@ export function Jobs() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented
           options={[
-            { value: "recomendadas", label: "Recomendadas" },
-            { value: "salvas", label: "Salvas", count: savedJobs.length },
+            { value: "recomendados", label: "Recomendados" },
+            { value: "salvos", label: "Salvos", count: savedEvents.length },
           ]}
           value={tab}
           onChange={setTab}
@@ -298,12 +303,12 @@ export function Jobs() {
           {results.length} resultados · ordenar por
           <select
             className="cursor-pointer rounded-lg border border-line bg-white px-2 py-1 text-[11px] font-semibold text-ink-soft focus:border-brand-400 focus:outline-none"
-            aria-label="Ordenar vagas"
+            aria-label="Ordenar eventos"
             defaultValue="recentes"
           >
             <option value="recentes">Mais recentes</option>
             <option value="relevantes">Mais relevantes</option>
-            <option value="salario">Maior salário</option>
+            <option value="preco">Menor preço</option>
           </select>
         </div>
       </div>
@@ -353,7 +358,7 @@ export function Jobs() {
 
             <div className="border-t border-line/70 pt-3">
               <p className="text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
-                Candidatura
+                Presença
               </p>
               <label className="mt-1.5 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-[12.5px] text-ink-soft transition hover:bg-brand-50/60">
                 <input
@@ -362,7 +367,7 @@ export function Jobs() {
                   onChange={(event) => setEasyOnly(event.target.checked)}
                   className="size-3.5 rounded border-line-strong accent-brand-600"
                 />
-                Candidatura simplificada
+                RSVP rápido
               </label>
             </div>
           </div>
@@ -370,16 +375,15 @@ export function Jobs() {
           <div className="mt-4 rounded-xl bg-brand-50/70 p-3">
             <p className="text-[11px] font-semibold text-brand-800">Perfil em dia?</p>
             <p className="mt-1 text-[11px] leading-relaxed text-brand-900/70">
-              Vagas com candidatura simplificada usam seu perfil S. Mantenha experiência e
-              competências atualizadas.
+              Mantenha músicas, shows e aulas atualizados para aparecer nos eventos certos.
             </p>
           </div>
         </aside>
 
         <div className="min-w-0 space-y-3">
           <div className="flex gap-2 overflow-x-auto lg:hidden">
-            {["Remoto", "Híbrido", "Presencial", "Sênior"].map((option) => {
-              const group = option === "Sênior" ? "level" : "model";
+            {["Presencial", "Show", "DJ Set", "18 anos"].map((option) => {
+              const group = option === "18 anos" ? "level" : option === "Presencial" ? "model" : "type";
               const checked = filters[group]?.includes(option);
               return (
                 <button
@@ -402,27 +406,27 @@ export function Jobs() {
           {results.length === 0 ? (
             <div className="card flex flex-col items-center px-6 py-14 text-center">
               <span className="grid size-12 place-items-center rounded-full bg-brand-50 text-brand-700">
-                <BriefcaseBusiness size={22} />
+                <Calendar size={22} />
               </span>
               <p className="mt-3 font-display text-lg font-semibold text-ink">
-                Nenhuma vaga com esses filtros
+                Nenhum evento com esses filtros
               </p>
               <p className="mt-1 max-w-sm text-sm text-muted">
-                Tente remover algum filtro ou buscar por outro cargo.
+                Tente remover algum filtro ou buscar por outro artista.
               </p>
               <Button variant="secondary" size="sm" onClick={clearFilters} className="mt-4">
                 Limpar filtros
               </Button>
             </div>
           ) : (
-            results.map((job) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                applied={appliedJobs.includes(job.id)}
-                saved={savedJobs.includes(job.id)}
-                onApply={apply}
-                onSave={saveJob}
+            results.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                rsvped={rsvpedEvents.includes(event.id)}
+                saved={savedEvents.includes(event.id)}
+                onRsvp={rsvp}
+                onSave={saveEvent}
               />
             ))
           )}

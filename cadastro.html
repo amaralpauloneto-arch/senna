@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro | Rede do Músico</title>
+    <style>
+        :root {
+            --primaria: #8b5cf6;
+            --primaria-escura: #7c3aed;
+            --secundaria: #06b6d4;
+            --destaque: #f43f5e;
+            --escuro: #0f172a;
+            --escuro-2: #1e293b;
+            --branco: #ffffff;
+            --cinza: #64748b;
+            --sucesso: #10b981;
+            --erro: #ef4444;
+            --fundo: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--fundo);
+            min-height: 100vh;
+            color: var(--branco);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            background: var(--branco);
+            color: var(--escuro);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 600px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Efeito de brilho no canto */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primaria) 0%, var(--primaria-escura) 100%);
+            padding: 32px 24px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--branco);
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            font-size: 36px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .subtitulo {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        /* Formulário */
+        .form-body {
+            padding: 32px 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progresso {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .progresso::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            z-index: 0;
+        }
+
+        .step {
+            position: relative;
+            z-index: 1;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            color: var(--cinza);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .step.ativo {
+            background: var(--primaria);
+            border-color: var(--primaria);
+            color: var(--branco);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+        }
+
+        .step.completo {
+            background: var(--sucesso);
+            border-color: var(--sucesso);
+            color: var(--branco);
+        }
+
+        .step-label {
+            font-size: 11px;
+            color: var(--cinza);
+            margin-top: 6px;
+            text-align: center;
+            width: 60px;
+        }
+
+        /* Grupos */
+        .form-group {
+            margin-bottom: 24px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--escuro-2);
+        }
+
+        label .obrigatorio {
+            color: var(--destaque);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: #f8fafc;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primaria);
+            background: var(--branco);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        input.invalido,
+        select.invalido {
+            border-color: var(--erro);
+        }
+
+        input.valido,
+        select.valido {
+            border-color: var(--sucesso);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 18px;
+        }
+
+        /* Erros */
+        .erro-texto {
+            color: var(--erro);
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .erro-geral {
+            background: #fee2e2;
+            color: var(--erro);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #fecaca;
+        }
+
+        .sucesso-geral {
+            background: #d1fae5;
+            color: var(--sucesso);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* Seções temáticas */
+        .secao {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .secao-titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primaria-escura);
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .secao-titulo span {
+            font-size: 20px;
+        }
+
+        /* Grid de opções */
+        .grid-opcoes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        .opcao {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            background: var(--branco);
+        }
+
+        .opcao input {
+            width: auto;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+        }
+
+        .opcao.selecionada {
+            border-color: var(--primaria);
+            background: #ede9fe;
+            color: var(--primaria-escura);
+        }
+
+        /* Tags de gênero */
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            padding: 8px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            background: var(--branco);
+        }
+
+        .tag.selecionada {
+            background: var(--primaria);
+            color: var(--branco);
+            border-color: var(--primaria);
+        }
+
+        .tag input {
+            display: none;
+        }
+
+        /* Checkbox termos */
+        .termos-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .termos-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 3px;
+        }
+
+        .termos-group label {
+            margin: 0;
+            font-size: 13px;
+            color: var(--cinza);
+        }
+
+        .termos-group a {
+            color: var(--primaria);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .termos-group a:hover {
+            text-decoration: underline;
+        }
+
+        /* Botão */
+        .btn-cadastrar {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primaria) 0%, var(--primaria-escura) 100%);
+            color: var(--branco);
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-cadastrar:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(139, 92, 246, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .btn-cadastrar:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-cadastrar:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Rodapé */
+        .rodape {
+            text-align: center;
+            padding: 24px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .rodape p {
+            font-size: 14px;
+            color: var(--cinza);
+            margin-bottom: 8px;
+        }
+
+        .rodape a {
+            color: var(--primaria);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .rodape a:hover {
+            text-decoration: underline;
+        }
+
+        /* Icones inline */
+        .icone {
+            font-size: 16px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+
+            .form-body {
+                padding: 24px 18px;
+            }
+
+            .header {
+                padding: 24px 18px;
+            }
+
+            .grid-opcoes {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .progresso {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .step-label {
+                width: auto;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <span>🎵</span>
+                Rede do Músico
+            </div>
+            <div class="subtitulo">Cadastre seu perfil e divulgue suas músicas, eventos e aulas</div>
+        </div>
+
+        <div class="form-body">
+            <div class="erro-geral" id="msgErro">Preencha todos os campos obrigatórios corretamente antes de continuar.</div>
+            <div class="sucesso-geral" id="msgSucesso">✅ Perfil de músico criado com sucesso!</div>
+
+            <div class="progresso">
+                <div class="step ativo" id="step1">1</div>
+                <div class="step-label">Cadastro</div>
+                <div class="step" id="step2">2</div>
+                <div class="step-label">Perfil</div>
+                <div class="step" id="step3">3</div>
+                <div class="step-label">Divulgação</div>
+            </div>
+
+            <form id="formCadastro" novalidate>
+
+                <!-- ETAPA 1: CADASTRO -->
+                <fieldset id="etapa1" class="secao">
+                    <div class="secao-titulo"><span>📋</span> Dados da Conta</div>
+
+                    <div class="form-group">
+                        <label for="nomeUsuario">Nome de Usuário <span class="obrigatorio">*</span></label>
+                        <input type="text" id="nomeUsuario" placeholder="@nomedousuario" maxlength="20" required>
+                        <div class="erro-texto" id="erroNomeUsuario">Use entre 3 e 20 caracteres (letras, números e underline).</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Gmail / E-mail <span class="obrigatorio">*</span></label>
+                        <input type="email" id="email" placeholder="seunome@gmail.com" required>
+                        <div class="erro-texto" id="erroEmail">Digite um e-mail válido.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="senha">Senha <span class="obrigatorio">*</span></label>
+                        <input type="password" id="senha" placeholder="••••••••" minlength="6" required>
+                        <div class="erro-texto" id="erroSenha">Mínimo de 6 caracteres.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmarSenha">Confirmar Senha <span class="obrigatorio">*</span></label>
+                        <input type="password" id="confirmarSenha" placeholder="••••••••" required>
+                        <div class="erro-texto" id="erroConfirmarSenha">As senhas não coincidem.</div>
+                    </div>
+                </fieldset>
+
+                <!-- ETAPA 2: PERFIL MUSICAL -->
+                <fieldset id="etapa2" class="secao" style="display: none;">
+                    <div class="secao-titulo"><span>🎸</span> Seu Perfil Musical</div>
+
+                    <div class="form-group">
+                        <label for="tipoMusico">Você é <span class="obrigatorio">*</span></label>
+                        <select id="tipoMusico" required>
+                            <option value="">Selecione...</option>
+                            <option value="instrumentista">Instrumentista</option>
+                            <option value="cantor">Cantor / Cantora</option>
+                            <option value="banda">Banda / Grupo</option>
+                            <option value="produtor">Produtor Musical</option>
+                            <option value="dj">DJ</option>
+                            <option value="professor">Professor de Música</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                        <div class="erro-texto" id="erroTipoMusico">Selecione sua atuação.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instrumento">Instrumento Principal</label>
+                        <select id="instrumento">
+                            <option value="">Selecione...</option>
+                            <option value="voz">Voz</option>
+                            <option value="violao">Violão / Guitarra</option>
+                            <option value="baixo">Baixo</option>
+                            <option value="bateria">Bateria / Percussão</option>
+                            <option value="teclado">Teclado / Piano</option>
+                            <option value="violino">Violino / Cordas</option>
+                            <option value="sax">Saxofone / Metais</option>
+                            <option value="pandeiro">Pandeiro / Percussão</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genero">Gênero(s) Musical(is) <span class="obrigatorio">*</span></label>
+                        <div class="tag-container" id="tagGenero">
+                            <label class="tag"><input type="checkbox" name="genero" value="mpb"> MPB</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="rock"> Rock</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="pop"> Pop</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="samba"> Samba</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="pagode"> Pagode</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="eletronica"> Eletrônica</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="hiphop"> Hip Hop / Rap</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="sertanejo"> Sertanejo</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="jazz"> Jazz / Blues</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="classica"> Clássica</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="forro"> Forró</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="reggae"> Reggae</label>
+                            <label class="tag"><input type="checkbox" name="genero" value="outro"> Outro</label>
+                        </div>
+                        <input type="hidden" id="generoValor" name="genero">
+                        <div class="erro-texto" id="erroGenero">Escolha pelo menos um gênero.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cidade">Cidade / Estado</label>
+                        <input type="text" id="cidade" placeholder="Ex: São Paulo - SP">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio">Bio / Sobre você</label>
+                        <textarea id="bio" placeholder="Conte sua trajetória, influências e o que você busca..."></textarea>
+                    </div>
+                </fieldset>
+
+                <!-- ETAPA 3: DIVULGAÇÃO -->
+                <fieldset id="etapa3" class="secao" style="display: none;">
+                    <div class="secao-titulo"><span>📢</span> O que você quer divulgar?</div>
+
+                    <div class="form-group">
+                        <label for="linkMusica">Link para suas Músicas</label>
+                        <input type="url" id="linkMusica" placeholder="Spotify, YouTube, SoundCloud, Instagram...">
+                        <div class="erro-texto" id="erroLink">Insira um link válido.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipoEvento">Tipo de Evento que realiza</label>
+                        <select id="tipoEvento">
+                            <option value="">Selecione...</option>
+                            <option value="show">Show / Apresentação</option>
+                            <option value="openmic">Open Mic</option>
+                            <option value="festival">Festival</option>
+                            <option value="casamento">Casamento / Evento Social</option>
+                            <option value="balada">Balada / Club</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="linkEvento">Link / Contato para Eventos</label>
+                        <input type="url" id="linkEvento" placeholder="Link para contratação ou portfólio de eventos...">
+                        <div class="erro-texto" id="erroLinkEvento">Insira um link válido.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipoAula">Tipo de Aula que ministra</label>
+                        <select id="tipoAula">
+                            <option value="">Selecione...</option>
+                            <option value="individual">Aula Individual</option>
+                            <option value="grupo">Aula em Grupo</option>
+                            <option value="online">Aula Online</option>
+                            <option value="presencial">Aula Presencial</option>
+                            <option value="teoria">Teoria Musical</option>
+                            <option value="pratica">Prática de Instrumento</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="valorAula">Valor da Aula (opcional)</label>
+                        <input type="text" id="valorAula" placeholder="Ex: R$ 80,00 por hora">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="linkAula">Link / Contato para Aulas</label>
+                        <input type="url" id="linkAula" placeholder="WhatsApp, Instagram ou site para agendar aulas...">
+                        <div class="erro-texto" id="erroLinkAula">Insira um link válido.</div>
+                    </div>
+                </fieldset>
+
+                <div class="termos-group">
+                    <input type="checkbox" id="termos" name="termos" required>
+                    <label for="termos">
+                        Li e concordo com os <a href="#">Termos de Uso</a> e <a href="#">Política de Privacidade</a>.
+                    </label>
+                    <div class="erro-texto" id="erroTermos">Você precisa aceitar os termos.</div>
+                </div>
+
+                <button type="submit" class="btn-cadastrar" id="btnCadastrar">Criar Perfil de Músico</button>
+            </form>
+
+            <div class="rodape">
+                <p>Já tem uma conta? <a href="#">Fazer login</a></p>
+                <p style="font-size: 12px; color: #94a3b8;">© 2026 Rede do Músico - Conectando artistas</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('formCadastro');
+        const btnCadastrar = document.getElementById('btnCadastrar');
+        const msgErro = document.getElementById('msgErro');
+        const msgSucesso = document.getElementById('msgSucesso');
+
+        // Etapas
+        const etapas = [
+            { id: 'etapa1', step: 'step1' },
+            { id: 'etapa2', step: 'step2' },
+            { id: 'etapa3', step: 'step3' }
+        ];
+        let etapaAtual = 0;
+
+        // Campos
+        const campos = {
+            nomeUsuario: document.getElementById('nomeUsuario'),
+            email: document.getElementById('email'),
+            senha: document.getElementById('senha'),
+            confirmarSenha: document.getElementById('confirmarSenha'),
+            tipoMusico: document.getElementById('tipoMusico'),
+            instrumento: document.getElementById('instrumento'),
+            generoValor: document.getElementById('generoValor'),
+            cidade: document.getElementById('cidade'),
+            bio: document.getElementById('bio'),
+            linkMusica: document.getElementById('linkMusica'),
+            tipoEvento: document.getElementById('tipoEvento'),
+            linkEvento: document.getElementById('linkEvento'),
+            tipoAula: document.getElementById('tipoAula'),
+            valorAula: document.getElementById('valorAula'),
+            linkAula: document.getElementById('linkAula'),
+            termos: document.getElementById('termos')
+        };
+
+        // Erros
+        const erros = {
+            nomeUsuario: document.getElementById('erroNomeUsuario'),
+            email: document.getElementById('erroEmail'),
+            senha: document.getElementById('erroSenha'),
+            confirmarSenha: document.getElementById('erroConfirmarSenha'),
+            tipoMusico: document.getElementById('erroTipoMusico'),
+            genero: document.getElementById('erroGenero'),
+            link: document.getElementById('erroLink'),
+            linkEvento: document.getElementById('erroLinkEvento'),
+            linkAula: document.getElementById('erroLinkAula'),
+            termos: document.getElementById('erroTermos')
+        };
+
+        // Gêneros
+        const tags = document.querySelectorAll('#tagGenero .tag');
+        let generosSelecionados = [];
+
+        tags.forEach(tag => {
+            const input = tag.querySelector('input');
+            tag.addEventListener('click', (e) => {
+                if (e.target.tagName === 'LABEL' || e.target.tagName === 'SPAN') {
+                    input.checked = !input.checked;
+                    atualizarGeneros();
+                }
+            });
+            input.addEventListener('change', atualizarGeneros);
+        });
+
+        function atualizarGeneros() {
+            generosSelecionados = [];
+            tags.forEach(tag => {
+                const input = tag.querySelector('input');
+                if (input.checked) {
+                    tag.classList.add('selecionada');
+                    generosSelecionados.push(input.value);
+                } else {
+                    tag.classList.remove('selecionada');
+                }
+            });
+            campos.generoValor.value = generosSelecionados.join(', ');
+        }
+
+        // Utilitários
+        function mostrarErro(campo, erroElement, mostrar, mensagem = '') {
+            if (mostrar) {
+                campo.classList.add('invalido');
+                campo.classList.remove('valido');
+                erroElement.textContent = mensagem;
+                erroElement.style.display = 'block';
+            } else {
+                campo.classList.remove('invalido');
+                campo.classList.add('valido');
+                erroElement.style.display = 'none';
+            }
+        }
+
+        function validarURL(valor) {
+            if (!valor.trim()) return true; // opcional
+            try {
+                new URL(valor.trim());
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        // Validações em tempo real
+        campos.nomeUsuario.addEventListener('input', () => {
+            const v = campos.nomeUsuario.value.trim();
+            const valido = v.length >= 3 && v.length <= 20 && /^[a-zA-Z0-9_]+$/.test(v);
+            mostrarErro(campos.nomeUsuario, erros.nomeUsuario, !valido, '3 a 20 caracteres (letras, números, _).');
+        });
+
+        campos.email.addEventListener('input', () => {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const valido = re.test(campos.email.value.trim());
+            mostrarErro(campos.email, erros.email, !valido, 'E-mail inválido.');
+        });
+
+        campos.senha.addEventListener('input', () => {
+            const valido = campos.senha.value.trim().length >= 6;
+            mostrarErro(campos.senha, erros.senha, !valido, 'Mínimo de 6 caracteres.');
+            if (campos.confirmarSenha.value.trim()) validarConfirmar();
+        });
+
+        campos.confirmarSenha.addEventListener('input', validarConfirmar);
+        function validarConfirmar() {
+            const valido = campos.confirmarSenha.value.trim() === campos.senha.value.trim() && campos.confirmarSenha.value.trim().length > 0;
+            mostrarErro(campos.confirmarSenha, erros.confirmarSenha, !valido, 'Senhas diferentes.');
+        }
+
+        campos.linkMusica.addEventListener('input', () => {
+            const valido = validarURL(campos.linkMusica.value);
+            mostrarErro(campos.linkMusica, erros.link, !valido, 'Link inválido.');
+        });
+
+        campos.linkEvento.addEventListener('input', () => {
+            const valido = validarURL(campos.linkEvento.value);
+            mostrarErro(campos.linkEvento, erros.linkEvento, !valido, 'Link inválido.');
+        });
+
+        campos.linkAula.addEventListener('input', () => {
+            const valido = validarURL(campos.linkAula.value);
+            mostrarErro(campos.linkAula, erros.linkAula, !valido, 'Link inválido.');
+        });
+
+        campos.termos.addEventListener('change', () => {
+            if (campos.termos.checked) erros.termos.style.display = 'none';
+        });
+
+        // Navegação entre etapas
+        function proximaEtapa() {
+            if (etapaAtual >= etapas.length - 1) return;
+
+            // Valida etapa atual antes de avançar
+            if (!validarEtapa(etapaAtual)) return;
+
+            document.getElementById(etapas[etapaAtual].id).style.display = 'none';
+            document.getElementById(etapas[etapaAtual].step).classList.remove('ativo');
+            document.getElementById(etapas[etapaAtual].step).classList.add('completo');
+
+            etapaAtual++;
+
+            document.getElementById(etapas[etapaAtual].id).style.display = 'block';
+            document.getElementById(etapas[etapaAtual].step).classList.add('ativo');
+
+            btnCadastrar.textContent = etapaAtual === etapas.length - 1 ? 'Criar Perfil de Músico' : 'Próximo';
+        }
+
+        function validarEtapa(indice) {
+            let valido = true;
+            msgErro.style.display = 'none';
+
+            if (indice === 0) {
+                // Cadastro
+                const vUsuario = campos.nomeUsuario.value.trim().length >= 3 && /^[a-zA-Z0-9_]+$/.test(campos.nomeUsuario.value.trim());
+                if (!vUsuario) {
+                    mostrarErro(campos.nomeUsuario, erros.nomeUsuario, true, '3 a 20 caracteres (letras, números, _).');
+                    valido = false;
+                }
+                const vEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campos.email.value.trim());
+                if (!vEmail) {
+                    mostrarErro(campos.email, erros.email, true, 'E-mail inválido.');
+                    valido = false;
+                }
+                const vSenha = campos.senha.value.trim().length >= 6;
+                if (!vSenha) {
+                    mostrarErro(campos.senha, erros.senha, true, 'Mínimo de 6 caracteres.');
+                    valido = false;
+                }
+                const vConfirm = campos.confirmarSenha.value.trim() === campos.senha.value.trim();
+                if (!vConfirm) {
+                    mostrarErro(campos.confirmarSenha, erros.confirmarSenha, true, 'Senhas diferentes.');
+                    valido = false;
+                }
+            }
+
+            if (indice === 1) {
+                // Perfil
+                if (!campos.tipoMusico.value) {
+                    mostrarErro(campos.tipoMusico, erros.tipoMusico, true, 'Selecione sua atuação.');
+                    valido = false;
+                }
+                if (generosSelecionados.length === 0) {
+                    erros.genero.style.display = 'block';
+                    valido = false;
+                } else {
+                    erros.genero.style.display = 'none';
+                }
+            }
+
+            if (indice === 2) {
+                // Divulgação - links opcionais, mas se preenchidos devem ser válidos
+                if (campos.linkMusica.value.trim() && !validarURL(campos.linkMusica.value)) {
+                    mostrarErro(campos.linkMusica, erros.link, true, 'Link inválido.');
+                    valido = false;
+                }
+                if (campos.linkEvento.value.trim() && !validarURL(campos.linkEvento.value)) {
+                    mostrarErro(campos.linkEvento, erros.linkEvento, true, 'Link inválido.');
+                    valido = false;
+                }
+                if (campos.linkAula.value.trim() && !validarURL(campos.linkAula.value)) {
+                    mostrarErro(campos.linkAula, erros.linkAula, true, 'Link inválido.');
+                    valido = false;
+                }
+            }
+
+            if (!valido) msgErro.style.display = 'block';
+            return valido;
+        }
+
+        // Enter no formulário avança etapa ou submete
+        form.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (etapaAtual < etapas.length - 1) {
+                    proximaEtapa();
+                } else {
+                    form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // Envio final
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            msgSucesso.style.display = 'none';
+            msgErro.style.display = 'none';
+
+            // Validar última etapa se estiver nela
+            if (!validarEtapa(etapaAtual)) {
+                // Se não estiver na última, avança; se estiver, para
+                if (etapaAtual < etapas.length - 1) {
+                    proximaEtapa();
+                }
+                return;
+            }
+
+            // Se não for a última etapa, avança
+            if (etapaAtual < etapas.length - 1) {
+                proximaEtapa();
+                return;
+            }
+
+            // Última etapa: enviar
+            btnCadastrar.disabled = true;
+            btnCadastrar.textContent = 'Criando perfil...';
+
+            const dados = {
+                nomeUsuario: campos.nomeUsuario.value.trim(),
+                email: campos.email.value.trim(),
+                senha: campos.senha.value.trim(), // em produção nunca envie senha em texto puro
+                tipoMusico: campos.tipoMusico.value,
+                instrumento: campos.instrumento.value,
+                genero: generosSelecionados,
+                cidade: campos.cidade.value.trim(),
+                bio: campos.bio.value.trim(),
+                linkMusica: campos.linkMusica.value.trim(),
+                tipoEvento: campos.tipoEvento.value,
+                linkEvento: campos.linkEvento.value.trim(),
+                tipoAula: campos.tipoAula.value,
+                valorAula: campos.valorAula.value.trim(),
+                linkAula: campos.linkAula.value.trim(),
+                criadoEm: new Date().toISOString()
+            };
+
+            console.log('🎵 Músico cadastrado:', dados);
+
+            // Aqui você conecta ao seu backend:
+            // fetch('/api/musicos', {
+            //   method: 'POST',
+            //   headers: { 'Content-Type': 'application/json' },
+            //   body: JSON.stringify(dados)
+            // });
+
+            setTimeout(() => {
+                btnCadastrar.disabled = false;
+                btnCadastrar.textContent = 'Criar Perfil de Músico';
+                msgErro.style.display = 'none';
+                msgSucesso.style.display = 'block';
+
+                setTimeout(() => {
+                    alert(
+                        '🎉 Perfil de músico criado com sucesso!\n\n' +
+                        'Usuário: ' + dados.nomeUsuario + '\n' +
+                        'E-mail: ' + dados.email + '\n' +
+                        'Tipo: ' + dados.tipoMusico + '\n' +
+                        'Gênero: ' + dados.genero.join(', ') + '\n' +
+                        'Link Músicas: ' + (dados.linkMusica || 'Não informado') + '\n' +
+                        'Eventos: ' + (dados.linkEvento || 'Não informado') + '\n' +
+                        'Aulas: ' + (dados.linkAula || 'Não informado')
+                    );
+                    form.reset();
+                    tags.forEach(t => t.classList.remove('selecionada'));
+                    generosSelecionados = [];
+                    campos.generoValor.value = '';
+                    msgSucesso.style.display = 'none';
+                }, 100);
+            }, 1200);
+        });
+    </script>
+
+</body>
+</html>

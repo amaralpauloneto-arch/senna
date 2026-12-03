@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { CalendarDays, FileText, ImagePlus, Send, Sparkles, Video, X } from "lucide-react";
 import { Avatar } from "../ui/Avatar";
 import { Button, IconButton } from "../ui/Button";
-import { Artwork } from "../ui/Artwork";
 import { useToast } from "../ui/toast-context";
 import { useAppState } from "../../store/app-context";
 import { cn } from "../../lib/utils";
@@ -14,11 +13,21 @@ const ACTIONS = [
   { key: "article", label: "Artigo", icon: FileText },
 ];
 
+// Imagens temáticas de música para uso em publicações (Unsplash)
+const MUSIC_IMAGES = [
+  "https://images.unsplash.com/photo-1459749411477-64921f677f7e?w=800&h=450&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1535369724560-1044887472bd?w=800&h=450&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1569342756623-9c05871b8864?w=800&h=450&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1493224561414-6e61367a1e53?w=800&h=450&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1512445620917-730177710709?w=800&h=450&fit=crop&q=80",
+  "https://images.unsplash.com/photo-1511378697364-7eb57a200e38?w=800&h=450&fit=crop&q=80",
+];
+
 export function Composer({ onPublish }) {
   const { user } = useAppState();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [artwork, setArtwork] = useState(null);
+  const [imageUrl, setImageUrl] = useState(null);
   const [sending, setSending] = useState(false);
   const inputRef = useRef(null);
   const toast = useToast();
@@ -31,17 +40,17 @@ export function Composer({ onPublish }) {
   const reset = () => {
     setOpen(false);
     setText("");
-    setArtwork(null);
+    setImageUrl(null);
   };
 
   const handleAction = (key) => {
     if (key === "photo") {
-      if (artwork) {
-        setArtwork(null);
+      if (imageUrl) {
+        setImageUrl(null);
         return;
       }
       setOpen(true);
-      setArtwork("orbit");
+      setImageUrl(MUSIC_IMAGES[Math.floor(Math.random() * MUSIC_IMAGES.length)]);
       window.setTimeout(() => inputRef.current?.focus(), 40);
       return;
     }
@@ -57,7 +66,7 @@ export function Composer({ onPublish }) {
     if (!text.trim()) return;
     setSending(true);
     window.setTimeout(() => {
-      onPublish({ text: text.trim(), artwork });
+      onPublish({ text: text.trim(), imageUrl });
       setSending(false);
       reset();
       toast("Publicação compartilhada com sua rede");
@@ -84,16 +93,17 @@ export function Composer({ onPublish }) {
               className="w-full resize-none bg-transparent text-[15px] leading-relaxed text-ink placeholder:text-muted focus:outline-none"
             />
 
-            {artwork && (
+            {imageUrl && (
               <div className="relative mt-1 overflow-hidden rounded-xl border border-line">
-                <Artwork variant={artwork} className="aspect-[16/9]">
-                  <span className="absolute bottom-3 left-3 rounded-md bg-ink/70 px-2 py-1 text-[10px] font-semibold tracking-wide text-cream uppercase backdrop-blur">
-                    Arte de exemplo
-                  </span>
-                </Artwork>
+                <img
+                  src={imageUrl}
+                  alt="Imagem da publicação"
+                  className="aspect-[16/9] w-full object-cover"
+                  loading="lazy"
+                />
                 <IconButton
                   label="Remover imagem"
-                  onClick={() => setArtwork(null)}
+                  onClick={() => setImageUrl(null)}
                   className="absolute top-2 right-2 bg-white/95 shadow-sm hover:bg-white"
                 >
                   <X size={15} />

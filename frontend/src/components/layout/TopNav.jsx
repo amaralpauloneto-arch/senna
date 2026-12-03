@@ -1,51 +1,44 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Bell,
   Bookmark,
-  BriefcaseBusiness,
   ChevronDown,
   CircleUserRound,
-  Home,
+  Clapperboard,
   LogOut,
   MessageSquare,
   Search,
   Settings,
   Users,
 } from "lucide-react";
-import { LogoMark } from "../ui/Logo";
+import { Logo } from "../ui/Logo";
 import { Avatar } from "../ui/Avatar";
 import { useToast } from "../ui/toast-context";
 import { useAppActions, useAppState } from "../../store/app-context";
 import { cn } from "../../lib/utils";
 
-const NAV_ITEMS = [
-  { to: "/", label: "Início", icon: Home, end: true },
-  { to: "/rede", label: "Rede", icon: Users, badge: 2 },
-  { to: "/vagas", label: "Vagas", icon: BriefcaseBusiness },
-  { to: "/mensagens", label: "Mensagens", icon: MessageSquare, badge: 2 },
-];
-
 export function TopNav() {
   const [openMenu, setOpenMenu] = useState(null); // "notifications" | "profile" | null
   const [query, setQuery] = useState("");
-  const { user, notifications } = useAppState();
+  const { user, notifications, conversations } = useAppState();
   const { markAllNotificationsRead } = useAppActions();
   const toast = useToast();
   const navigate = useNavigate();
 
   const unread = notifications.filter((item) => item.unread).length;
+  const unreadMessages = conversations.reduce(
+    (total, item) => total + (item.unread ?? 0),
+    0,
+  );
 
   const close = () => setOpenMenu(null);
 
-  // Escape fecha qualquer menu aberto — esperado em menus suspensos.
   useEffect(() => {
     if (!openMenu) return undefined;
-
     const onKeyDown = (event) => {
       if (event.key === "Escape") close();
     };
-
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openMenu]);
@@ -60,55 +53,76 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-cream/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center gap-2 px-4 sm:px-6">
-        <Link to="/" aria-label="S — início" className="shrink-0">
-          <LogoMark size={36} className="transition hover:opacity-90" />
-        </Link>
+        {/* Esquerda: Logo + busca global */}
+        <div className="flex items-center gap-4 shrink-0 lg:mr-auto">
+          <Link to="/" aria-label="S — início" className="shrink-0">
+            <Logo size={34} showWordmark />
+          </Link>
 
-        <form onSubmit={submitSearch} className="relative ml-1 hidden w-64 lg:block xl:w-72">
-          <Search
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
-          />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar pessoas, vagas..."
-            aria-label="Buscar"
-            className="h-9 w-full rounded-lg border border-transparent bg-white/80 pr-3 pl-9 text-sm text-ink placeholder:text-muted/80 focus:border-brand-300 focus:bg-white focus:outline-none"
-          />
-        </form>
+          <form onSubmit={submitSearch} className="relative hidden w-80 lg:block xl:w-96">
+            <Search
+              size={16}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+            />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Busca"
+              aria-label="Busca global"
+              className="h-9 w-full rounded-lg border border-transparent bg-white/80 pr-3 pl-9 text-sm text-ink placeholder:text-muted/80 focus:border-brand-300 focus:bg-white focus:outline-none"
+            />
+          </form>
+        </div>
 
-        <nav className="ml-auto hidden items-center md:flex">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, badge, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  "relative flex w-[68px] flex-col items-center gap-1 rounded-lg py-2 transition",
-                  isActive ? "text-brand-700" : "text-muted hover:bg-brand-50 hover:text-brand-700",
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span className="relative">
-                    <Icon size={20} strokeWidth={isActive ? 2.2 : 1.8} />
-                    {badge ? (
-                      <span className="absolute -top-1.5 -right-2 grid min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[9px] leading-4 font-bold text-cream">
-                        {badge}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="text-[11px] font-semibold">{label}</span>
-                  {isActive && (
-                    <span className="absolute -bottom-[13px] h-[3px] w-8 rounded-full bg-brand-600" />
-                  )}
-                </>
+        {/* Centro: não usado (busca fica à esquerda no LinkedIn, mantendo aqui) */}
+        <div className="hidden flex-1" />
+
+        {/* Direita: ícones de ação + perfil */}
+        <div className="ml-auto flex items-center gap-1">
+          <Link
+            to="/rede"
+            aria-label="Minha rede"
+            className="hidden size-9 items-center justify-center rounded-full text-muted transition hover:bg-brand-50 hover:text-brand-700 md:inline-flex"
+          >
+            <Users size={19} />
+          </Link>
+
+          <Link
+            to="/videos"
+            aria-label="Vídeos"
+            className="hidden size-9 items-center justify-center rounded-full text-muted transition hover:bg-brand-50 hover:text-brand-700 md:inline-flex"
+          >
+            <Clapperboard size={19} />
+          </Link>
+
+          <Link
+            to="/salvos"
+            aria-label="Itens salvos"
+            className="hidden size-9 items-center justify-center rounded-full text-muted transition hover:bg-brand-50 hover:text-brand-700 md:inline-flex"
+          >
+            <Bookmark size={19} />
+          </Link>
+
+          <Link
+            to="/mensagens"
+            aria-label="Mensagens"
+            className={cn(
+              "relative flex w-[68px] flex-col items-center gap-1 rounded-lg py-2 transition",
+              openMenu === "notifications"
+                ? "text-brand-700"
+                : "text-muted hover:bg-brand-50 hover:text-brand-700",
+            )}
+          >
+            <span className="relative">
+              <MessageSquare size={20} strokeWidth={1.8} />
+              {unreadMessages > 0 && (
+                <span className="absolute -top-1.5 -right-2 grid min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[9px] leading-4 font-bold text-cream">
+                  {unreadMessages}
+                </span>
               )}
-            </NavLink>
-          ))}
+            </span>
+            <span className="text-[11px] font-semibold">Mensagens</span>
+          </Link>
 
           <div className="relative">
             <button
@@ -179,16 +193,6 @@ export function TopNav() {
               </>
             )}
           </div>
-        </nav>
-
-        <div className="ml-auto flex items-center gap-1 md:ml-1">
-          <Link
-            to="/salvos"
-            aria-label="Itens salvos"
-            className="hidden size-9 items-center justify-center rounded-full text-muted transition hover:bg-brand-50 hover:text-brand-700 md:inline-flex"
-          >
-            <Bookmark size={19} />
-          </Link>
 
           <div className="relative">
             <button

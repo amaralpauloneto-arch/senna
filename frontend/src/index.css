@@ -29,6 +29,31 @@
   --shadow-pop: 0 18px 50px -20px rgba(62, 42, 12, 0.35);
 }
 
+/* Tema escuro — aplicado via classe .dark no <html> */
+.dark {
+  --color-cream: #0f0d0a;
+  --color-cream-deep: #14100c;
+  --color-line: #2a2216;
+  --color-line-strong: #3d3121;
+  --color-ink: #f5efe4;
+  --color-ink-soft: #d9c9b5;
+  --color-muted: #a99a86;
+
+  --color-brand-50: #2d2416;
+  --color-brand-100: #3d3121;
+  --color-brand-200: #8d6412;
+  --color-brand-300: #c08418;
+  --color-brand-400: #d9a34f;
+  --color-brand-500: #ebbd7a;
+  --color-brand-600: #f6e8cd;
+  --color-brand-700: #fff7e6;
+  --color-brand-800: #fbf4e6;
+  --color-brand-900: #faf6ef;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 12px 40px -16px rgba(0, 0, 0, 0.5);
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;

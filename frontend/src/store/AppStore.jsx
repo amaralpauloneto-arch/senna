@@ -3,12 +3,13 @@ import { AppContext } from "./app-context";
 import {
   conversations as seedConversations,
   currentUser,
-  jobs as seedJobs,
+  events as seedEvents,
   notifications as seedNotifications,
   people as seedPeople,
   pendingInvites as seedInvites,
   posts as seedPosts,
   trends as seedTrends,
+  videos as seedVideos,
 } from "../data/mock";
 
 // O store é a única fonte de verdade da aplicação. Ele nasce a partir de
@@ -19,13 +20,13 @@ import {
 // Quando o back-end existir, basta trocar os dados de `data/mock.js` por
 // chamadas de API mantendo o mesmo formato — o restante do app não muda.
 
-const STORAGE_KEY = "s:app-state:v1";
+const STORAGE_KEY = "s:app-state:v2";
 
 const buildSeed = () => ({
   user: { ...currentUser },
   people: seedPeople.map((person) => ({ ...person })),
   posts: seedPosts.map((post) => ({ ...post })),
-  jobs: seedJobs.map((job) => ({ ...job })),
+  events: seedEvents.map((event) => ({ ...event })),
   conversations: seedConversations.map((conversation) => ({
     ...conversation,
     messages: [...conversation.messages],
@@ -33,11 +34,14 @@ const buildSeed = () => ({
   notifications: seedNotifications.map((item) => ({ ...item })),
   invites: seedInvites.map((invite) => ({ ...invite })),
   trends: seedTrends.map((trend) => ({ ...trend })),
+  videos: seedVideos.map((video) => ({ ...video })),
   connections: seedPeople.filter((person) => person.connected).map((person) => person.id),
   sentInvites: [],
-  savedJobs: seedJobs.filter((job) => job.saved).map((job) => job.id),
-  appliedJobs: [],
+  savedEvents: seedEvents.filter((event) => event.saved).map((event) => event.id),
+  rsvpedEvents: [],
   savedPosts: ["post-1", "post-2"],
+  savedVideos: ["video-musica-lua"],
+  likedVideos: [],
   likedPosts: seedPosts.filter((post) => post.liked).map((post) => post.id),
   preferences: {
     profileVisibility: "public",
@@ -45,6 +49,7 @@ const buildSeed = () => ({
     weeklyDigest: true,
     newPostAlerts: false,
     language: "pt-BR",
+    theme: "light",
   },
 });
 
@@ -92,13 +97,21 @@ function reducer(state, action) {
       return { ...state, invites: state.invites.filter((item) => item.id !== action.inviteId) };
     }
 
-    case "job/toggleSave": {
-      return { ...state, savedJobs: toggleIn(state.savedJobs, action.id) };
+    case "event/toggleSave": {
+      return { ...state, savedEvents: toggleIn(state.savedEvents, action.id) };
     }
 
-    case "job/apply": {
-      if (state.appliedJobs.includes(action.id)) return state;
-      return { ...state, appliedJobs: [...state.appliedJobs, action.id] };
+    case "event/rsvp": {
+      if (state.rsvpedEvents.includes(action.id)) return state;
+      return { ...state, rsvpedEvents: [...state.rsvpedEvents, action.id] };
+    }
+
+    case "video/toggleSave": {
+      return { ...state, savedVideos: toggleIn(state.savedVideos, action.id) };
+    }
+
+    case "video/toggleLike": {
+      return { ...state, likedVideos: toggleIn(state.likedVideos, action.id) };
     }
 
     case "post/toggleSave": {

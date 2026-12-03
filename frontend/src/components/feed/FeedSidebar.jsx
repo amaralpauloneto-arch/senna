@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   Bookmark,
-  BriefcaseBusiness,
+  Calendar,
   ChevronRight,
   Eye,
   MessageSquare,
@@ -19,7 +19,7 @@ import { formatNumber } from "../../lib/utils";
 const SHORTCUTS = [
   { label: "Meu perfil", to: "/perfil", icon: UserRound },
   { label: "Itens salvos", to: "/salvos", icon: Bookmark },
-  { label: "Vagas", to: "/vagas", icon: BriefcaseBusiness },
+  { label: "Eventos", to: "/eventos", icon: Calendar },
   { label: "Mensagens", to: "/mensagens", icon: MessageSquare },
   { label: "Configurações", to: "/configuracoes", icon: Settings },
 ];
